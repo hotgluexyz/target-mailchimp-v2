@@ -316,7 +316,8 @@ class MailChimpV2Sink(BaseSink, HotglueBatchSink):
         #Check and populate custom fields as merge fields
         if self.custom_fields is None:
             try:
-                _merge_fields = client.lists.get_list_merge_fields(self.list_id)
+                # Mailchimp caps an audience at 80 merge fields. count=1000 is the API max and returns all of them.
+                _merge_fields = client.lists.get_list_merge_fields(self.list_id, count=1000)
             except ApiClientError as error:
                 handle_call_api_error(self.logger, error)
             self.custom_fields = {field["name"]: field["tag"] for field in _merge_fields["merge_fields"]}
